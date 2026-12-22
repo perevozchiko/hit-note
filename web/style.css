@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 0; border-radius: 999px; padding: 14px 22px; font-size: 17px; font-weight: 700;
   background: rgba(255,255,255,.12);
 }
-button.primary { background: var(--sun); color: #162a9c; }
+.app button.primary { background: var(--sun); color: #162a9c; }
 button.ghost { background: transparent; color: var(--dim); }
 button:active { transform: scale(.97); }
 

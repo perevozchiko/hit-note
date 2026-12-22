@@ -52,8 +52,8 @@ class FakeCtx {
   constructor() { ctxRef = this; this.sampleRate = 48000; this.state = 'running'; this.destination = node(); this.voices = []; }
   get currentTime() { return clock / 1000; }
   resume() { return Promise.resolve(); }
-  createPeriodicWave() { return {}; }
-  createOscillator() { const o = node({ frequency: new Param(440), type: 'sine', setPeriodicWave() {} }); this.voices.push(o); return o; }
+  createPeriodicWave() { return { wave: true }; }
+  createOscillator() { const o = node({ frequency: new Param(440), type: 'sine', setPeriodicWave(w) { if (!w) throw new TypeError('no wave'); } }); this.voices.push(o); return o; }
   createGain() { const g = node({ gain: new Param(1) }); return g; }
   createBiquadFilter() { return node({ frequency: new Param(1000), type: 'lowpass' }); }
   createMediaStreamSource() { return node(); }
