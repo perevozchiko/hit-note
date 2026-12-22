@@ -124,9 +124,9 @@
   // ---------- wasm ----------
   let W = null;
   const wasmReady = (async () => {
-    const res = fetch('pitch.wasm?v=1');
+    const res = fetch('pitch.wasm?v=2');
     const { instance } = WebAssembly.instantiateStreaming
-      ? await WebAssembly.instantiateStreaming(res, {}).catch(async () => WebAssembly.instantiate(await (await fetch('pitch.wasm?v=1')).arrayBuffer(), {}))
+      ? await WebAssembly.instantiateStreaming(res, {}).catch(async () => WebAssembly.instantiate(await (await fetch('pitch.wasm?v=2')).arrayBuffer(), {}))
       : await WebAssembly.instantiate(await (await res).arrayBuffer(), {});
     W = instance.exports;
   })();
@@ -175,6 +175,10 @@
     if (!ctx) ctx = new AC();
     if (ctx.state !== 'running') await ctx.resume().catch(() => {});
     makeAnalyser();
+    if (!wave) {
+      const re = new Float32Array([0, 1, 0.42, 0.22, 0.12, 0.07, 0.04]);
+      wave = ctx.createPeriodicWave(re.map(() => 0), re);
+    }
     if (demo) {
       if (micSrc) micSrc.disconnect();
       makeVoice();
@@ -190,10 +194,6 @@
     }
     micSrc.connect(analyser);
     if (ctx.state !== 'running') await ctx.resume().catch(() => {});
-    if (!wave) {
-      const re = new Float32Array([0, 1, 0.42, 0.22, 0.12, 0.07, 0.04]);
-      wave = ctx.createPeriodicWave(re.map(() => 0), re);
-    }
   }
   const hzOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function playNote(midi, dur) {
