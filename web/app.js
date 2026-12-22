@@ -588,7 +588,17 @@
     }
   }
 
+  // One failing frame must not stop the game loop, so each frame is guarded.
+  const debug = /[?&]debug\b/.test(location.search);
+  let lastErr = '';
   function tick(now) {
+    requestAnimationFrame(tick);
+    try { step(now); } catch (e) {
+      const msg = (e && e.message) || String(e);
+      if (msg !== lastErr) { lastErr = msg; console.error(e); if (debug) setReadout('Error: ' + msg, 'off'); }
+    }
+  }
+  function step(now) {
     const dt = G.lastT ? Math.min(100, now - G.lastT) : 16;
     G.lastT = now;
     G.fps = lerp(G.fps, 1000 / Math.max(4, dt), 0.05);
@@ -596,7 +606,6 @@
     if (G.phase === 'sing' || G.phase === 'listen') listen(now, dt);
     if (G.phase === 'result' && now >= G.nextAt) next();
     draw(now, dt);
-    requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 

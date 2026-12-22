@@ -16,7 +16,15 @@ function el(id) {
       id, hidden: false, textContent: '', className: '', disabled: false, value: '', children: [], dataset: {}, style: {},
       appendChild(c) { this.children.push(c); return c; }, append(...c) { c.forEach((x) => this.children.push(x)); },
       addEventListener(t, f) { (listeners[id + ':' + t] ||= []).push(f); }, focus() {},
-      getContext: () => new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }),
+      getContext: () => new Proxy({}, {
+        // Like a real 2D context: negative radii throw, every number must be finite.
+        get: (o, k) => (k in o ? o[k] : (...args) => {
+          if (args.some((a) => typeof a === 'number' && !Number.isFinite(a))) throw new TypeError(`${String(k)}: non-finite argument ${args}`);
+          if (k === 'arc' && args[2] < 0) throw new RangeError(`arc: negative radius ${args[2]}`);
+          if (k === 'ellipse' && (args[2] < 0 || args[3] < 0)) throw new RangeError(`ellipse: negative radius ${args[2]},${args[3]}`);
+        }),
+        set: (o, k, v) => { o[k] = v; return true; },
+      }),
       getBoundingClientRect: () => ({ width: 400, height: 300 }),
     };
     Object.defineProperty(els[id], 'textContent', { get() { return this._t ?? ''; }, set(v) { this._t = v; if (v === '') this.children = []; } });
@@ -87,13 +95,14 @@ Object.defineProperty(FakeCtx.prototype, 'demoGain', { get() {
 } });
 
 const rafs = [];
+const errors = [];
 const ctxGlobals = {
   document: {
     getElementById: el, createElement: () => el('x' + Math.random()), createTextNode: (t) => ({ t }),
     querySelectorAll: () => [], documentElement: {}, title: '', body: {},
   },
   navigator: { language: 'en-US', mediaDevices: { getUserMedia: async () => ({}) } },
-  location: { search: '', href: 'https://x.test/sing-note/' },
+  location: { search: '?debug', href: 'https://x.test/sing-note/' },
   window: { AudioContext: FakeCtx, devicePixelRatio: 1 },
   localStorage: { _m: {}, getItem(k) { return this._m[k] ?? null; }, setItem(k, v) { this._m[k] = v; } },
   requestAnimationFrame: (f) => rafs.push(f),
@@ -103,7 +112,7 @@ const ctxGlobals = {
   crypto: { getRandomValues: (a) => { a[0] = 12345; return a; } },
   fetch: async () => ({ arrayBuffer: async () => wasmBytes }),
   WebAssembly: { instantiate: WebAssembly.instantiate.bind(WebAssembly) },
-  TextEncoder, TextDecoder, URLSearchParams, btoa, atob, Math, Float32Array, Uint8Array, Uint32Array, Promise, console, setTimeout, clearTimeout, Object, Error,
+  TextEncoder, TextDecoder, URLSearchParams, btoa, atob, Math, Float32Array, Uint8Array, Uint32Array, Promise, console: { ...console, error: (e) => { errors.push(String((e && e.message) || e)); } }, setTimeout, clearTimeout, Object, Error,
 };
 new Function(...Object.keys(ctxGlobals), src)(...Object.values(ctxGlobals));
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -162,5 +171,6 @@ console.log('     mic total', el('total').textContent, chips.join(' '));
 check(chips[0] >= 98 && chips[1] >= 88 && chips[1] <= 95 && chips[2] >= 50 && chips[2] <= 65 && chips[3] <= 20 && chips[4] >= 96, 'round scores follow the sung error (0, 10, -30, 80 cents, octave below +5)');
 check(!el('share').hidden && el('bestNote').textContent.length > 0, 'share offered after a real game');
 check(JSON.parse(ctxGlobals.localStorage._m['hitthenote.best']) > 0, 'best score saved');
+check(errors.length === 0, 'no errors in any frame: ' + [...new Set(errors)].join(' | '));
 console.log(fails ? `${fails} failed` : 'all passed');
 process.exit(fails ? 1 : 0);
