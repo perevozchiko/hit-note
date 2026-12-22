@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2340d8">
+<title>Hit the Note: can you sing it back?</title>
+<meta name="claude:search" content="Hit the Note is a singing game in the browser. A note plays, you sing it back into the microphone, and a face on screen shows live how close you are, in cents. Five notes, one score in percent, and a challenge link that gives a friend the same five notes. Pitch detection is written in C++ and compiled to WebAssembly and runs on the device; the voice never leaves it.">
+<meta name="description" content="A note plays, you sing it back. See live how close you are, get a score in percent, then challenge a friend with the same five notes. Works on phones, no download.">
+<meta property="og:title" content="Hit the Note">
+<meta property="og:description" content="A note plays. You sing it back. How close can you get?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232340d8%22/%3E%3Ccircle cx=%2216%22 cy=%2217%22 r=%229%22 fill=%22%234dffc3%22/%3E%3Cpath d=%22M11.5 19c2.5 3 6.5 3 9 0%22 stroke=%22%232340d8%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2213%22 cy=%2215%22 r=%221.4%22 fill=%22%232340d8%22/%3E%3Ccircle cx=%2219%22 cy=%2215%22 r=%221.4%22 fill=%22%232340d8%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1 data-t="title">Hit the Note</h1>
+    <ol class="dots" id="dots" aria-label="Rounds"></ol>
+    <div class="best"><span data-t="best">Best</span> <b id="best">–</b></div>
+  </header>
+
+  <section class="note" aria-live="polite">
+    <p class="phase" id="phase"></p>
+    <p class="name"><b id="noteName">–</b><span id="noteAlt"></span></p>
+  </section>
+
+  <div class="stage">
+    <canvas id="view" aria-label="Your pitch against the target note"></canvas>
+    <div class="flash" id="flash" hidden><b id="flashScore">0</b><span id="flashWord"></span></div>
+  </div>
+
+  <p class="readout" id="readout">&nbsp;</p>
+
+  <div class="controls" id="controls">
+    <button id="replay" type="button" data-t="replay" hidden>Hear it again</button>
+    <button id="skip" type="button" class="ghost" data-t="next" hidden>Next</button>
+  </div>
+
+  <section class="sheet intro" id="intro">
+    <p class="duel" id="duel" hidden></p>
+    <h2 data-t="introTitle">A note plays. You sing it back.</h2>
+    <ol class="how">
+      <li data-t="how1">Listen to the note</li>
+      <li data-t="how2">Sing or hum it, and hold it</li>
+      <li data-t="how3">The face shows how close you are</li>
+    </ol>
+    <button id="start" class="primary" type="button" data-t="start">Turn on the mic and start</button>
+    <button id="demo" class="ghost" type="button" data-t="demo">Watch a demo without the mic</button>
+    <p class="fine" data-t="privacy">Your voice is analysed on this device and never sent anywhere.</p>
+    <p class="err" id="err" hidden></p>
+  </section>
+
+  <section class="sheet final" id="final" hidden aria-live="polite">
+    <p class="duel" id="duelResult" hidden></p>
+    <div class="score"><b id="total">0.0</b><span>%</span></div>
+    <p class="rank" id="rank"></p>
+    <ul class="rounds" id="rounds"></ul>
+    <p class="note2" id="bestNote"></p>
+    <form class="ask" id="ask" hidden>
+      <label for="name" data-t="askName">Your name for the challenge</label>
+      <div class="row"><input id="name" maxlength="24" autocomplete="nickname"><button class="primary" type="submit" data-t="send">Send</button></div>
+    </form>
+    <div class="actions">
+      <button id="share" class="primary" type="button" data-t="share">Challenge a friend</button>
+      <button id="again" type="button" data-t="again">New notes</button>
+      <button id="rematch" type="button" class="ghost" data-t="rematch" hidden>Same notes again</button>
+    </div>
+  </section>
+
+  <p class="toast" id="toast" hidden></p>
+</main>
+<script src="app.js?v=1"></script>
+</body>
+</html>
